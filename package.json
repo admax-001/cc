@@ -15,7 +15,7 @@
     "db:export": "wrangler d1 export xf --remote --output=backup.sql"
   },
   "dependencies": {
-    "hono": "^4.6.0"
+    "hono": "^4.13.23"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
