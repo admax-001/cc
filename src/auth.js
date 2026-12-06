@@ -47,10 +47,15 @@ export async function verifyPassword(password, stored) {
 }
 
 // ---------- JWT 签发 ----------
+// ro：只读标记（true = 种子演示账号）。种子账号 user_id 落在 1~8（seed 专用 id 段），
+// 签发/刷新令牌时打标，写入类接口由 requireWritable 中间件统一拦截。
+const SEED_READONLY_ID_MAX = 8
+
 export async function issueToken(env, user) {
   const jti = crypto.randomUUID()
   const now = Math.floor(Date.now() / 1000)
-  const payload = { uid: user.id, jti, iat: now, exp: now + TOKEN_TTL }
+  const ro = Number(user.id) >= 1 && Number(user.id) <= SEED_READONLY_ID_MAX
+  const payload = { uid: user.id, jti, iat: now, exp: now + TOKEN_TTL, ro: ro || undefined }
   // hono/jwt 在 Workers 环境要求显式 alg（HS256 对称签名，密钥即 JWT_SECRET）
   const token = await sign(payload, env.JWT_SECRET, 'HS256')
   // 会话入库（可吊销；过期会话由 V3 Cron 清理）
@@ -72,6 +77,17 @@ export async function requireAuth(c, next) {
 export async function optionalAuth(c, next) {
   const r = await authGuard(c, false)
   if (r) return r
+  await next()
+}
+
+// ---------- 只读账号拦截（种子演示账号）----------
+// 用法：app.post('/api/xxx', requireAuth, requireWritable, handler)
+// 凡挂此中间件的写入端点，JWT 带 ro 标记（种子账号 1~8）一律 403。
+export async function requireWritable(c, next) {
+  const auth = c.get('auth')
+  if (auth && auth.ro) {
+    return c.json({ code: 403, message: '演示账号仅有浏览权限（只读）', data: null }, 403)
+  }
   await next()
 }
 
@@ -109,7 +125,7 @@ async function authGuard(c, required) {
     return required ? c.json({ code: 403, message: '该账号已被封禁，如有疑问请联系管理员' }, 403) : null
   }
 
-  c.set('auth', { uid: payload.uid, jti: payload.jti })
+  c.set('auth', { uid: payload.uid, jti: payload.jti, ro: payload.ro || false })
   return null
 }
 

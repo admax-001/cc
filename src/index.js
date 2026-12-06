@@ -3,7 +3,7 @@
 // 响应结构完全对齐原 Vue3 前端 transformPostData 期望的字段名，
 // 前端 api 层零改动即可对接。
 import { Hono } from 'hono'
-import { hashPassword, verifyPassword, issueToken, requireAuth, optionalAuth, notify } from './auth.js'
+import { hashPassword, verifyPassword, issueToken, requireAuth, requireWritable, optionalAuth, notify } from './auth.js'
 import { admin } from './admin.js'
 
 const app = new Hono()
@@ -724,7 +724,7 @@ app.post('/api/auth/admin/refresh', requireAuth, async (c) => {
 })
 
 // ---------- 编辑个人资料（仅本人；:userId 兼容自增 id 与文本账号）----------
-app.put('/api/users/:userId', requireAuth, async (c) => {
+app.put('/api/users/:userId', requireAuth, requireWritable, async (c) => {
   const uid = c.get('auth').uid
   const key = String(c.req.param('userId'))
   // 路径参数必须指向本人（支持 id 或 user_id 两种写法）
@@ -796,8 +796,8 @@ const changePasswordHandler = async (c) => {
   setCookie(c, token, exp)
   return c.json(ok({ token, expiresIn: exp }, '密码修改成功，其他设备已退出登录'))
 }
-app.put('/api/auth/password', requireAuth, changePasswordHandler)
-app.put('/api/users/:userId/password', requireAuth, changePasswordHandler)
+app.put('/api/auth/password', requireAuth, requireWritable, changePasswordHandler)
+app.put('/api/users/:userId/password', requireAuth, requireWritable, changePasswordHandler)
 
 // ============================================================
 // V2 互动侧 · 写操作（发布 / 编辑 / 删除 / 点赞 / 收藏 / 关注 / 评论 / 通知）
@@ -805,7 +805,7 @@ app.put('/api/users/:userId/password', requireAuth, changePasswordHandler)
 
 // ---------- 发布笔记 ----------
 // body: { title, content, category_id?, images?: [url], tags?: [name], location? }
-app.post('/api/posts', requireAuth, async (c) => {
+app.post('/api/posts', requireAuth, requireWritable, async (c) => {
   const b = await c.req.json().catch(() => ({}))
   const uid = c.get('auth').uid
   const title = String(b.title || '').trim()
@@ -873,7 +873,7 @@ app.post('/api/posts', requireAuth, async (c) => {
 })
 
 // ---------- 编辑笔记（仅作者本人）----------
-app.put('/api/posts/:id', requireAuth, async (c) => {
+app.put('/api/posts/:id', requireAuth, requireWritable, async (c) => {
   const id = num(c.req.param('id'), 0)
   const uid = c.get('auth').uid
   const row = await c.env.DB.prepare('SELECT id, user_id, title, content, status FROM posts WHERE id = ?').bind(id).first()
@@ -994,7 +994,7 @@ app.put('/api/posts/:id', requireAuth, async (c) => {
 })
 
 // ---------- 删除笔记（仅作者本人，级联清理图片/标签/评论/点赞/收藏）----------
-app.delete('/api/posts/:id', requireAuth, async (c) => {
+app.delete('/api/posts/:id', requireAuth, requireWritable, async (c) => {
   const id = num(c.req.param('id'), 0)
   const uid = c.get('auth').uid
   const row = await c.env.DB.prepare('SELECT id, user_id FROM posts WHERE id = ?').bind(id).first()
@@ -1022,7 +1022,7 @@ const parseTarget = (b) => {
   return { type: 1, id: 0 }
 }
 
-app.post('/api/likes', requireAuth, async (c) => {
+app.post('/api/likes', requireAuth, requireWritable, async (c) => {
   const b = await c.req.json().catch(() => ({}))
   const { type, id: tid } = parseTarget(b)
   const uid = c.get('auth').uid
@@ -1043,7 +1043,7 @@ app.post('/api/likes', requireAuth, async (c) => {
   return c.json(ok({ liked: true, like_count: cnt.like_count }, '已点赞'), 201)
 })
 
-app.delete('/api/likes', requireAuth, async (c) => {
+app.delete('/api/likes', requireAuth, requireWritable, async (c) => {
   const b = await c.req.json().catch(() => ({}))
   const { type, id: tid } = parseTarget(b)
   const uid = c.get('auth').uid
@@ -1062,7 +1062,7 @@ app.delete('/api/likes', requireAuth, async (c) => {
 })
 
 // ---------- 收藏 / 取消收藏 ----------
-app.post('/api/posts/:id/collect', requireAuth, async (c) => {
+app.post('/api/posts/:id/collect', requireAuth, requireWritable, async (c) => {
   const pid = num(c.req.param('id'), 0)
   const uid = c.get('auth').uid
   const post = await c.env.DB.prepare('SELECT id, user_id, title FROM posts WHERE id = ?').bind(pid).first()
@@ -1075,7 +1075,7 @@ app.post('/api/posts/:id/collect', requireAuth, async (c) => {
   return c.json(ok({ collected: true, collect_count: cnt.collect_count }, '已收藏'), 201)
 })
 
-app.delete('/api/posts/:id/collect', requireAuth, async (c) => {
+app.delete('/api/posts/:id/collect', requireAuth, requireWritable, async (c) => {
   const pid = num(c.req.param('id'), 0)
   const uid = c.get('auth').uid
   const r = await c.env.DB.prepare('DELETE FROM collections WHERE user_id = ? AND post_id = ?').bind(uid, pid).run()
@@ -1088,7 +1088,7 @@ app.delete('/api/posts/:id/collect', requireAuth, async (c) => {
 const resolveFollowTarget = async (env, key) =>
   env.DB.prepare('SELECT id, user_id, nickname, fans_count FROM users WHERE id = ? OR user_id = ?').bind(num(key, -1), key).first()
 
-app.post('/api/users/:id/follow', requireAuth, async (c) => {
+app.post('/api/users/:id/follow', requireAuth, requireWritable, async (c) => {
   const key = String(c.req.param('id'))
   const uid = c.get('auth').uid
   const target = await resolveFollowTarget(c.env, key)
@@ -1105,7 +1105,7 @@ app.post('/api/users/:id/follow', requireAuth, async (c) => {
   return c.json(ok({ following: true, fans_count: cnt.fans_count }, '已关注'), 201)
 })
 
-app.delete('/api/users/:id/follow', requireAuth, async (c) => {
+app.delete('/api/users/:id/follow', requireAuth, requireWritable, async (c) => {
   const key = String(c.req.param('id'))
   const uid = c.get('auth').uid
   const target = await resolveFollowTarget(c.env, key)
@@ -1121,7 +1121,7 @@ app.delete('/api/users/:id/follow', requireAuth, async (c) => {
 })
 
 // ---------- 发表评论 ----------
-app.post('/api/comments', requireAuth, async (c) => {
+app.post('/api/comments', requireAuth, requireWritable, async (c) => {
   const { post_id, content } = await c.req.json().catch(() => ({}))
   const pid = num(post_id, 0)
   const uid = c.get('auth').uid
@@ -1256,7 +1256,7 @@ app.delete('/api/notifications/:id', requireAuth, async (c) => {
 // ============================================================
 // 举报提交（登录用户；管理侧 /admin/reports 审阅）
 // ============================================================
-app.post('/api/reports', requireAuth, async (c) => {
+app.post('/api/reports', requireAuth, requireWritable, async (c) => {
   const { target_type, target_id, reason, detail } = await c.req.json().catch(() => ({}))
   const tType = num(target_type, 1)
   const tId = num(target_id, 0)
@@ -1420,14 +1420,14 @@ const videoUploadHandler = async (c) => {
   }, '视频上传成功'), 201)
 }
 
-app.post('/api/upload/single', requireAuth, uploadHandler)
-app.post('/api/upload/image', requireAuth, uploadHandler)
-app.post('/api/upload/multiple', requireAuth, async (c) => {
+app.post('/api/upload/single', requireAuth, requireWritable, uploadHandler)
+app.post('/api/upload/image', requireAuth, requireWritable, uploadHandler)
+app.post('/api/upload/multiple', requireAuth, requireWritable, async (c) => {
   // 前端批量上传实际是逐张调 /upload/single（upload.js 循环调用），
   // 此端点保留兼容：直接按单张处理
   return uploadHandler(c)
 })
-app.post('/api/upload/video', requireAuth, videoUploadHandler)
+app.post('/api/upload/video', requireAuth, requireWritable, videoUploadHandler)
 
 // 全局错误兜底
 app.onError((err, c) => {
