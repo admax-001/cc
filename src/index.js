@@ -1316,15 +1316,26 @@ app.notFound((c) => {
 //   placeholder  —— 无图床配置时图片回退 picsum 占位（视频必须真实图床，直接报错）
 // ============================================================
 const parseImgbedUrl = (j, env, apiUrl) => {
-  let url = j && (j.data?.url || j.url || j.data?.[0]?.url)
-  if (!url && j && Array.isArray(j.data) && typeof j.data[0] === 'string') {
-    const p = j.data[0]
-    if (/^https?:\/\//i.test(p)) {
-      url = p
+  let url = null
+  // 兼容两种响应形态：CF-ImgBed 标准 {data:[{src:"/file/x.png"}]} 与顶层裸数组 [{src:"/file/x.png"}]
+  const pick = (item) => {
+    if (!item) return null
+    if (typeof item === 'string') return item
+    if (typeof item === 'object') return item.src || item.url || null
+    return null
+  }
+  if (j) {
+    if (Array.isArray(j)) {
+      url = pick(j[0])
     } else {
-      const base = (env.IMG_BASE_URL || apiUrl.replace(/\/upload.*$/, '')).trim().replace(/\/+$/, '')
-      url = `${base}${p.startsWith('/') ? '' : '/'}${p}`
+      url = j.data?.url || j.url || null
+      if (!url && Array.isArray(j.data)) url = pick(j.data[0])
     }
+  }
+  // 相对路径 → 拼接 IMG_BASE_URL
+  if (url && !/^https?:\/\//i.test(url)) {
+    const base = (env.IMG_BASE_URL || apiUrl.replace(/\/upload.*$/, '')).trim().replace(/\/+$/, '')
+    url = `${base}${url.startsWith('/') ? '' : '/'}${url}`
   }
   return url || null
 }
@@ -1376,7 +1387,7 @@ const uploadHandler = async (c) => {
   const url = `https://picsum.photos/seed/${encodeURIComponent(seed)}/1080/1440`
   return c.json(ok({
     url, strategy: 'placeholder', by: uid, size: file.size, type: file.type,
-    hint: '图床未配置（IMAGE_UPLOAD_STRATEGY/IMG_API_URL/IMG_API_TOKEN），已使用占位图'
+    hint: '图床转发失败（请检查 IMG_API_TOKEN 是否有效、IMG_API_URL 是否正确、图床返回格式），已使用占位图'
   }, '上传成功（占位图模式）'), 201)
 }
 
