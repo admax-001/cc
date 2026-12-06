@@ -9,19 +9,26 @@ import { admin } from './admin.js'
 const app = new Hono()
 
 // ---------- 工具 ----------
+// 统一成功响应体：{ code:200, message, data }（对齐原前端契约）
 const ok = (data, message = 'success') => ({ code: 200, message, data })
+// 统一失败响应体：自定义业务码 + HTTP 状态码（如 400/401/403/500）
 const fail = (code, message, status) => {
   const body = { code, message }
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 }
+// V2 未上线功能的占位响应（501，前端会展示"敬请期待"）
 const v2 = (c) => fail(501, '该功能将在 V2 上线开放，敬请期待', 501)
+// SQL LIKE 关键词转义：防止 % _ \ 被当作通配符（拼接查询前必调）
 const escapeLike = (kw) => kw.replace(/[\\%_]/g, (m) => '\\' + m)
+// 安全取整数：非数字/NaN 返回默认值（分页与 id 解析用）
 const num = (v, dflt) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : dflt }
+// 分页参数解析：page 从 1 起，limit 夹在 1~50（防恶意大分页拖库）
 const pager = (c, dflt = 20) => {
   const page = Math.max(1, num(c.req.query('page'), 1))
   const limit = Math.min(50, Math.max(1, num(c.req.query('limit'), dflt)))
   return { page, limit, offset: (page - 1) * limit }
 }
+// 解析数据库里的图片 JSON 字符串为数组，异常一律返回 []（不抛错）
 const parseImages = (s) => { try { const a = JSON.parse(s); return Array.isArray(a) ? a : [] } catch { return [] } }
 
 // 登录 Cookie（httpOnly 防 XSS 窃取；SameSite=Lax 跨页携带；生产 https 自动 Secure）
@@ -30,6 +37,7 @@ const setCookie = (c, token, expSec) => {
     `${COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${expSec}`,
     { append: true })
 }
+// 清除登录 Cookie（登出时调用：同名空值 + Max-Age=0 立即过期）
 const clearCookie = (c) => {
   c.header('Set-Cookie', `${COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`, { append: true })
 }
@@ -45,6 +53,7 @@ const POST_FIELDS = `
   COALESCE((SELECT json_group_array(pi.url) FROM post_images pi WHERE pi.post_id = p.id), '[]') AS images_json,
   (SELECT COUNT(*) FROM post_images pi2 WHERE pi2.post_id = p.id) AS image_count`
 
+// 数据库行 → 前端帖子对象（字段名对齐原 Vue 前端 transformPostData 期望，含图片数组/封面/作者信息）
 const toFrontPost = (r) => ({
   id: r.id,
   title: r.title,
@@ -1155,6 +1164,7 @@ app.post('/api/comments', requireAuth, requireWritable, async (c) => {
 // 通知类型映射：1-点赞(likes) 2-评论(comments) 3-关注(follows)；collections 暂无来源（收藏不发通知）
 const NOTI_TYPE = { likes: 1, comments: 2, follows: 3, collections: 4 }
 
+// 通知列表：按类型过滤（likes/comments/follows/collections），带分页与未读统计，返回给前端通知中心
 async function listNotifications(c, typeFilter) {
   const uid = c.get('auth').uid
   const { page, limit, offset } = pager(c, 20)
@@ -1228,6 +1238,7 @@ app.get('/api/notifications/unread-count-by-type', requireAuth, async (c) => {
   return c.json(ok({ ...byType, total }))
 })
 
+// 一键全部已读：把当前用户所有未读通知置为已读（POST/PUT 双动词兼容前端）
 const markReadAll = async (c) => {
   await c.env.DB.prepare('UPDATE notifications SET is_read = 1 WHERE user_id = ?').bind(c.get('auth').uid).run()
   return c.json(ok(null, '全部已读'))
@@ -1366,6 +1377,7 @@ const forwardToImgbed = async (env, file) => {
   return { url: null, reason: 'upload_failed' }
 }
 
+// 图片上传处理：5MB 上限 + 仅 image/* 类型，imgbed-api 策略转发图床，失败回落 picsum 占位图（发布流程不断）
 const uploadHandler = async (c) => {
   const uid = c.get('auth').uid
   const form = await c.req.formData().catch(() => null)
@@ -1392,6 +1404,7 @@ const uploadHandler = async (c) => {
 }
 
 // 视频上传：走 imgbed 存储（视频不可用占位图顶替，失败即报错）
+// 视频上传处理：100MB 上限 + 仅 video/* 类型，必须走 imgbed 存储（视频无占位图兑底，失败即报错）；可选 thumbnail 字段一并转存作封面
 const videoUploadHandler = async (c) => {
   const uid = c.get('auth').uid
   const form = await c.req.formData().catch(() => null)

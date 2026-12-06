@@ -6,13 +6,17 @@ import { verify } from 'hono/jwt'
 
 const admin = new Hono()
 
+// 统一成功响应体（同 index.js 契约：{code:200, message, data}）
 const ok = (data, message = 'success') => ({ code: 200, message, data })
+// 统一失败响应体（业务码 + HTTP 状态码）
 const fail = (code, message, status) => {
   const body = { code, message }
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 }
+// 安全取整数（id/分页解析，非数字返回默认值）
 const num = (v, dflt) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : dflt }
 
+// 从 Cookie 头取值（管理端前端用 Cookie 会话，与用户端 request.js 一致）
 function readCookie(c, name) {
   const raw = c.req.header('Cookie') || ''
   for (const part of raw.split(';')) {
@@ -321,6 +325,7 @@ admin.put('/posts/:id', async (c) => {
   return c.json(ok({ id }, '笔记已更新'))
 })
 
+// 级联删除笔记：按依赖顺序清 post_images → post_tags → comments → likes → collections → posts（D1 无外键，应用层保一致性）
 const deletePostCascade = async (env, id) => {
   for (const sql of [
     'DELETE FROM post_images WHERE post_id = ?',

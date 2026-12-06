@@ -10,10 +10,12 @@ const TOKEN_TTL = 7 * 24 * 3600 // 7 天
 const COOKIE_NAME = 'hxs_token'
 
 // ---------- 密码哈希 ----------
-const enc = new TextEncoder()
+// Uint8Array → base64 字符串（存 salt/hash 用）
 const b64 = (u8) => btoa(String.fromCharCode(...u8))
+// base64 字符串 → Uint8Array（读取存量 salt/hash 用）
 const unb64 = (s) => Uint8Array.from(atob(s), (ch) => ch.charCodeAt(0))
 
+// PBKDF2 派生密钥：同一 password+salt+iterations 永远得到同一 key（密码哈希核心）
 async function derive(password, salt, iterations) {
   const base = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits'])
   const bits = await crypto.subtle.deriveBits(
@@ -24,12 +26,14 @@ async function derive(password, salt, iterations) {
   return new Uint8Array(bits)
 }
 
+// 注册时生成密码哈希：格式 "pbkdf2$<迭代次数>$<salt-b64>$<hash-b64>"（随机 salt 防彩虹表）
 export async function hashPassword(password) {
   const salt = crypto.getRandomValues(new Uint8Array(16))
   const key = await derive(password, salt, ITER)
   return ['pbkdf2', ITER, b64(salt), b64(key)].join('$')
 }
 
+// 登录时验证密码：重新派生与存量 hash 常量时间比对（防时序侧信道）；格式异常一律 false 不抛错
 export async function verifyPassword(password, stored) {
   try {
     const [algo, iter, saltB64, hashB64] = String(stored || '').split('$')
@@ -91,6 +95,8 @@ export async function requireWritable(c, next) {
   await next()
 }
 
+// 登录态核心守卫：解析 Bearer/Cookie 里的 JWT → 校验签名 → 查会话表未被吊销 → 查用户未被封禁；
+// required=true 时无效即拒（401/403），required=false 时无效静默放行（可选登录态，公开页面用）
 async function authGuard(c, required) {
   let token = null
   const auth = c.req.header('Authorization')
@@ -129,6 +135,7 @@ async function authGuard(c, required) {
   return null
 }
 
+// 从请求头 Cookie 里按名取值（无依赖手写解析，decodeURIComponent 处理 token 特殊字符）
 function readCookie(c, name) {
   const raw = c.req.header('Cookie') || ''
   for (const part of raw.split(';')) {
