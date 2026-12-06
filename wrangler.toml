@@ -2,6 +2,13 @@ name = "kk"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 
+[vars]
+APP_VERSION = "3.0.0-dev"
+
+IMAGE_UPLOAD_STRATEGY = "imgbed-api"
+IMG_API_URL = "https://tk.wyzshy.dpdns.org/upload"   # 图床上传接口
+IMG_BASE_URL = "https://tk.wyzshy.dpdns.org"         # 图床域名（相对路径拼接 /file/xxx.png）
+
 [[d1_databases]]
 binding = "DB"
 database_name = "xf"
