@@ -32,17 +32,30 @@
 
           <div class="form-group">
             <label for="password" class="form-label">密码</label>
-            <input type="password" id="password" v-model="formData.password" class="form-input"
-              :class="{ 'error': showErrors && errors.password }" :placeholder="isLoginMode ? '请输入密码' : '请设置密码（6-20位）'"
-              maxlength="20" autocomplete="new-password" @input="clearError('password')" />
+            <div class="password-input-wrap">
+              <input :type="showPassword ? 'text' : 'password'" id="password" v-model="formData.password" class="form-input"
+                :class="{ 'error': showErrors && errors.password }" :placeholder="isLoginMode ? '请输入密码' : '请设置密码（6-20位）'"
+                maxlength="20" autocomplete="new-password" @input="clearError('password')" />
+              <!-- 密码可见切换：点击眼睛图标明文/密文预览，防止输错 -->
+              <button type="button" class="password-toggle-btn" :aria-label="showPassword ? '隐藏密码' : '显示密码'"
+                :title="showPassword ? '隐藏密码' : '显示密码'" @click="showPassword = !showPassword">
+                {{ showPassword ? '隐藏' : '显示' }}
+              </button>
+            </div>
             <span v-if="showErrors && errors.password" class="error-message">{{ errors.password }}</span>
           </div>
 
           <div v-if="!isLoginMode" class="form-group">
             <label for="confirmPassword" class="form-label">确认密码</label>
-            <input type="password" id="confirmPassword" v-model="formData.confirmPassword" class="form-input"
-              :class="{ 'error': showErrors && errors.confirmPassword }" placeholder="请再次输入密码" maxlength="20"
-              autocomplete="new-password" @input="clearError('confirmPassword')" />
+            <div class="password-input-wrap">
+              <input :type="showConfirmPassword ? 'text' : 'password'" id="confirmPassword" v-model="formData.confirmPassword" class="form-input"
+                :class="{ 'error': showErrors && errors.confirmPassword }" placeholder="请再次输入密码" maxlength="20"
+                autocomplete="new-password" @input="clearError('confirmPassword')" />
+              <button type="button" class="password-toggle-btn" :aria-label="showConfirmPassword ? '隐藏密码' : '显示密码'"
+                :title="showConfirmPassword ? '隐藏密码' : '显示密码'" @click="showConfirmPassword = !showConfirmPassword">
+                {{ showConfirmPassword ? '隐藏' : '显示' }}
+              </button>
+            </div>
             <span v-if="showErrors && errors.confirmPassword" class="error-message">{{ errors.confirmPassword }}</span>
           </div>
 
@@ -167,6 +180,9 @@ const showToast = ref(false)
 const toastMessage = ref('')
 const toastType = ref('success')
 const showErrors = ref(false)
+// 密码明文切换（登录/注册密码与确认密码各自独立开关）
+const showPassword = ref(false)
+const showConfirmPassword = ref(false)
 
 // 验证码相关状态
 const captchaId = ref('')
@@ -862,5 +878,36 @@ onMounted(() => {
   .auth-title {
     font-size: 20px;
   }
+}
+
+/* ---------- 密码可见切换（登录/注册密码框） ---------- */
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrap .form-input {
+  width: 100%;
+  padding-right: 64px;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 10px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--text-tertiary, #999);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  user-select: none;
+}
+
+.password-toggle-btn:hover {
+  color: var(--primary-color, #ff6b61);
+  background: rgba(255, 107, 97, 0.08);
 }
 </style>
