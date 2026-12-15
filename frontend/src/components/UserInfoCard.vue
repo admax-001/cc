@@ -60,7 +60,7 @@ import { useUserStore } from '@/stores/user'
 import FollowButton from './FollowButton.vue'
 import ContentRenderer from './ContentRenderer.vue'
 import VerifiedBadge from './VerifiedBadge.vue'
-import defaultAvatar from '@/assets/imgs/avatar.png'
+import defaultAvatar from 'https://tk.wyzshy.dpdns.org/file/img/1778924685040_avatar01.avif'
 import { getDefaultAvatar } from '@/utils/imageUtils'
 
 const router = useRouter()
@@ -127,8 +127,8 @@ const isCurrentUser = computed(() => {
     return false
   }
 
-  const currentUserId = userStore.userInfo.user_id // 当前用户的黑小帅号
-  const userId = props.userInfo.id // 传入的用户ID（黑小帅号）
+  const currentUserId = userStore.userInfo.user_id // 当前用户的花生号
+  const userId = props.userInfo.id // 传入的用户ID（花生号）
 
   return currentUserId === userId
 })
@@ -222,7 +222,7 @@ function handleAvatarError(event) {
 watch(() => props.userInfo, (newUserInfo) => {
   if (newUserInfo && newUserInfo.id) {
     // 初始化关注状态到 store
-    // 确保使用正确的用户ID（黑小帅号）
+    // 确保使用正确的用户ID（花生号）
     const userId = newUserInfo.user_id || newUserInfo.userId || newUserInfo.id
     const isFollowing = newUserInfo.isFollowing || false
     const isMutual = newUserInfo.isMutual || false

@@ -80,7 +80,7 @@ const jumpToTarget = (item) => {
 
 const columns = [
   { key: 'id', label: '工单ID', sortable: true },
-  { key: 'reporter_display_id', label: '举报人黑小帅号', type: 'user-link', sortable: false },
+  { key: 'reporter_display_id', label: '举报人花生号', type: 'user-link', sortable: false },
   { key: 'reporter_nickname', label: '举报人昵称', sortable: false },
   { key: 'target_type', label: '目标类型', type: 'mapped', map: { 1: '笔记', 2: '评论' }, sortable: false },
   { key: 'target_id', label: '目标ID', type: 'slot', sortable: false },

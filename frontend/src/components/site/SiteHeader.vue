@@ -27,7 +27,7 @@ const router = useRouter()
 const themeStore = useThemeStore()
 const { lang, setLang } = useSiteLang()
 
-const logoUrl = new URL('@/assets/imgs/黑小帅.png', import.meta.url).href
+const logoUrl = new URL('@/assets/imgs/花生.png', import.meta.url).href
 
 const LANG_SHORT = { zh: '中', en: 'EN', 'zh-Hant': '繁' }
 
@@ -65,7 +65,7 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
   <header class="site-header" :class="{ transparent }">
     <div class="site-header-inner">
       <div class="logo" @click="router.push('/')">
-        <img :src="logoUrl" alt="黑小帅" />
+        <img :src="logoUrl" alt="花生" />
       </div>
       <button v-if="!isDownloadPage" type="button" class="site-search-btn" @click="showSearchModal = true">
         <div class="site-search-btn-left">

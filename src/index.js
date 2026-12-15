@@ -1,4 +1,4 @@
-// 黑小帅 V3 API —— Cloudflare Workers (Hono)
+// 花生 V3 API —— Cloudflare Workers (Hono)
 // V1 只读 + V2 互动 + V3 管理员引导（首个注册账号成为唯一管理员）+ 前端静态资产兜底
 // 响应结构完全对齐原 Vue3 前端 transformPostData 期望的字段名，
 // 前端 api 层零改动即可对接。
@@ -507,7 +507,7 @@ app.get('/api/users/:userId/collections', requireAuth, async (c) => {
 // ============================================================
 const COOKIE_NAME = 'hxs_token'
 
-// 校验规则（对齐原版）：黑小帅号 3-15 位字母数字下划线；密码 6-20 位；昵称 1-30
+// 校验规则（对齐原版）：花生号 3-15 位字母数字下划线；密码 6-20 位；昵称 1-30
 const validUserId = (s) => /^[A-Za-z0-9_]{3,15}$/.test(String(s || ''))
 // 密码强度：8-64 位，至少包含字母与数字两类（大小写字母/数字/符号计 4 类，取 2）
 const validPwd = (s) => {
@@ -558,7 +558,7 @@ function renderCaptchaSvg(code) {
 // ---------- 注册 ----------
 app.post('/api/auth/register', async (c) => {
   const { user_id, nickname, password, email, avatar: avatarIn, bio: bioIn, location: locationIn, captchaId, captchaText } = await c.req.json().catch(() => ({}))
-  if (!validUserId(user_id)) return fail(400, '黑小帅号需 3-15 位字母、数字或下划线', 400)
+  if (!validUserId(user_id)) return fail(400, '花生号需 3-15 位字母、数字或下划线', 400)
   if (!nickname || String(nickname).trim().length === 0 || String(nickname).length > 30) return fail(400, '昵称需 1-30 个字符', 400)
   const pwdCheck = validPwd(password)
   if (!pwdCheck.ok) return fail(400, pwdCheck.msg, 400)
@@ -574,7 +574,7 @@ app.post('/api/auth/register', async (c) => {
 
   // 账号唯一性：先查后插 + UNIQUE 约束双重保护（并发下竞态由 UNIQUE 兑现）
   const dup = await c.env.DB.prepare('SELECT id FROM users WHERE user_id = ?').bind(user_id).first()
-  if (dup) return fail(409, '该黑小帅号已被注册', 409)
+  if (dup) return fail(409, '该花生号已被注册', 409)
 
   const hash = await hashPassword(password)
   const avatar = (typeof avatarIn === 'string' && /^https?:\/.+/.test(avatarIn)) ? avatarIn : `https://picsum.photos/seed/${encodeURIComponent(user_id)}/200/200`
@@ -611,13 +611,13 @@ app.post('/api/auth/register', async (c) => {
 // ---------- 登录 ----------
 app.post('/api/auth/login', async (c) => {
   const { user_id, password } = await c.req.json().catch(() => ({}))
-  if (!user_id || !password) return fail(400, '请输入黑小帅号与密码', 400)
+  if (!user_id || !password) return fail(400, '请输入花生号与密码', 400)
 
   const row = await c.env.DB.prepare(
     'SELECT id, user_id, nickname, avatar, bio, gender, mbti, verified, is_admin, is_active, password_hash FROM users WHERE user_id = ?'
   ).bind(String(user_id)).first()
   if (!row || !(await verifyPassword(password, row.password_hash))) {
-    return fail(401, '黑小帅号或密码错误', 401)
+    return fail(401, '花生号或密码错误', 401)
   }
   if (!row.is_active) {
     const ban = await c.env.DB.prepare(
@@ -677,7 +677,7 @@ app.get('/api/auth/me', requireAuth, async (c) => {
 
 // ============================================================
 // V3 · 管理员账号（首个注册账号即唯一管理员）
-// 管理员登录复用站点账号（黑小帅号+密码），与原版独立 admin 表不同：
+// 管理员登录复用站点账号（花生号+密码），与原版独立 admin 表不同：
 // 管理员就是“部署后第一个在网站注册的人”，无独立 admin 表，账号体系单一。
 // ============================================================
 
@@ -882,6 +882,17 @@ app.post('/api/posts', requireAuth, requireWritable, async (c) => {
 })
 
 // ---------- 编辑笔记（仅作者本人）----------
+// 状态切换（草稿箱/笔记管理）：status 0=已发布 1=未发布（草稿）
+app.patch('/api/posts/:id/status', requireAuth, async (c) => {
+  const uid = c.get('auth').uid
+  const body = await c.req.json().catch(() => ({}))
+  const s = Number(body.status) === 1 ? 1 : 0
+  const row = await c.env.DB.prepare('SELECT id, user_id FROM posts WHERE id = ?').bind(c.req.param('id')).first()
+  if (!row) return fail(404, '笔记不存在', 404)
+  if (row.user_id !== uid) return fail(403, '只能操作自己的笔记', 403)
+  await c.env.DB.prepare('UPDATE posts SET status = ? WHERE id = ?').bind(s, row.id).run()
+  return c.json(ok({ id: row.id, status: s }, s === 1 ? '已转为未发布' : '已发布'))
+})
 app.put('/api/posts/:id', requireAuth, requireWritable, async (c) => {
   const id = num(c.req.param('id'), 0)
   const uid = c.get('auth').uid
@@ -1294,7 +1305,7 @@ app.post('/api/reports', requireAuth, requireWritable, async (c) => {
 
 // ---------- 根路径状态页（仅 API 直连时可见；部署后前端资产优先接管 / ） ----------
 app.get('/', (c) => c.json(ok({
-  name: '黑小帅 V3 API（Cloudflare Workers）',
+  name: '花生 V3 API（Cloudflare Workers）',
   version: c.env.APP_VERSION || '3.0.0',
   hint: '前端已随本 Worker 一同部署（Static Assets），访问根路径即博客首页',
   admin_note: '部署后首个注册账号自动成为唯一管理员',
@@ -1304,7 +1315,7 @@ app.get('/', (c) => c.json(ok({
     'POST /api/reports（举报）', 'GET /api/admin/*（管理员）'
   ],
   image_note: '图片为外链模式，直连图库域名加载'
-}, '黑小帅 API 服务运行中')))
+}, '花生 API 服务运行中')))
 
 // ============================================================
 // V3 管理侧（/api/admin/*，鉴权：唯一管理员）
@@ -1360,7 +1371,7 @@ const forwardToImgbed = async (env, file) => {
   for (const auth of [...new Set(authVariants)]) {
     try {
       const fwd = new FormData()
-      fwd.append('file', file, file.name || 'upload.bin')
+      fwd.append('file', file, 'a/' + (file.name || 'upload.bin')) // 文件名带目录前缀（CF-ImgBed 保留目录 → /file/a/）
       const r = await fetch(apiUrl, {
         method: 'POST',
         headers: { Authorization: auth },

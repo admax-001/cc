@@ -86,7 +86,7 @@ const getAuthHeaders = () => {
 
 const columns = [
   { key: 'id', label: 'ID', sortable: true },
-  { key: 'user_display_id', label: '黑小帅号', type: 'user-link', sortable: false },
+  { key: 'user_display_id', label: '花生号', type: 'user-link', sortable: false },
   { key: 'nickname', label: '用户昵称', sortable: false },
   { key: 'content', label: '评论内容', type: 'content', sortable: false },
   { key: 'diagnosis', label: '违规诊断', type: 'slot', sortable: false },
@@ -107,7 +107,7 @@ const searchFields = [
     ]
   },
   { key: 'post_id', label: '笔记ID', placeholder: '搜索笔记ID' },
-  { key: 'user_display_id', label: '黑小帅号', placeholder: '搜索用户黑小帅号' },
+  { key: 'user_display_id', label: '花生号', placeholder: '搜索用户花生号' },
   { key: 'content', label: '内容', placeholder: '搜索评论内容' }
 ]
 

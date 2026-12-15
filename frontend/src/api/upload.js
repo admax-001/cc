@@ -158,7 +158,7 @@ export async function uploadCroppedImage(blob, options = {}) {
     if (!blob) throw new Error('请选择要上传的文件')
 
     const formData = new FormData()
-    const filename = options.filename || 'avatar.png'
+    const filename = options.filename || 'https://tk.wyzshy.dpdns.org/file/img/1778924685040_avatar01.avif'
     formData.append('file', blob, filename)
 
     // 使用request实例上传

@@ -11,7 +11,7 @@
                         <h3 class="user-nickname" v-user-hover="userHoverConfig">{{ user.nickname }}</h3>
                         <VerifiedBadge :verified="user.verified" />
                     </div>
-                    <div class="user-id">黑小帅号：{{ user.userId }}</div>
+                    <div class="user-id">花生号：{{ user.userId }}</div>
                     <div class="user-stats">
                         <span class="stat-item">粉丝 · {{ formatNumber(user.followers) }}</span>
                         <span class="stat-item">笔记 · {{ formatNumber(user.post_count) }}</span>
@@ -33,7 +33,7 @@ import FollowButton from '@/components/FollowButton.vue'
 import VerifiedBadge from '@/components/VerifiedBadge.vue'
 import { userApi } from '@/api/index.js'
 import { supportsThumbnail, getDefaultAvatar } from '@/utils/imageUtils.js'
-import defaultAvatar from '@/assets/imgs/avatar.png'
+import defaultAvatar from 'https://tk.wyzshy.dpdns.org/file/img/1778924685040_avatar01.avif'
 
 const props = defineProps({
     user: {
@@ -88,8 +88,8 @@ const isCurrentUser = computed(() => {
         return false
     }
 
-    const currentUserId = userStore.userInfo.user_id // 当前用户的黑小帅号
-    const userId = props.user.user_id || props.user.userId // 用户的黑小帅号
+    const currentUserId = userStore.userInfo.user_id // 当前用户的花生号
+    const userId = props.user.user_id || props.user.userId // 用户的花生号
 
     return currentUserId === userId
 })
@@ -226,11 +226,11 @@ const userHoverConfig = computed(() => ({
     },
     onFollow: (userInfo) => {
         const userId = props.user.user_id || props.user.userId
-        handleFollow(userId) // 使用黑小帅号进行关注操作
+        handleFollow(userId) // 使用花生号进行关注操作
     },
     onUnfollow: (userInfo) => {
         const userId = props.user.user_id || props.user.userId
-        handleUnfollow(userId) // 使用黑小帅号进行取消关注操作
+        handleUnfollow(userId) // 使用花生号进行取消关注操作
     },
     delay: 500
 }))

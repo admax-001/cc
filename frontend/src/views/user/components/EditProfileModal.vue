@@ -146,6 +146,8 @@
       <div class="modal-footer">
         <div class="form-actions">
           <button type="button" @click="handleClose" class="btn btn-outline">取消</button>
+          <!-- 一键重置：放弃所有未保存修改，恢复到打开弹窗时的初始资料 -->
+          <button type="button" @click="handleReset" class="btn btn-outline">一键重置</button>
           <button type="submit" @click="handleSave" class="btn btn-primary" :disabled="saving">
             {{ saving ? '保存中...' : '保存' }}
           </button>
@@ -437,6 +439,22 @@ const bioTextarea = ref(null)
 const showMentionPanel = ref(false)
 const currentMentionField = ref('')
 
+// 一键重置：从 props.userInfo 重新回填表单，丢弃所有未保存修改
+const handleReset = () => {
+  const isValidAvatar = props.userInfo.avatar && !props.userInfo.avatar.includes('https://tk.wyzshy.dpdns.org/file/img/1778924685040_avatar01.avif')
+  form.avatar = isValidAvatar ? props.userInfo.avatar : getDefaultAvatar(props.userInfo.user_id || userStore.userInfo?.user_id)
+  form.nickname = props.userInfo.nickname || ''
+  form.bio = props.userInfo.bio || ''
+  form.gender = props.userInfo.gender || ''
+  form.zodiac_sign = props.userInfo.zodiac_sign || ''
+  form.mbti = props.userInfo.mbti || ''
+  form.education = props.userInfo.education || ''
+  form.major = props.userInfo.major || ''
+  form.interests = []
+  form.avatarBlob = null
+  if (avatarError.value !== undefined) avatarError.value = ''
+}
+
 // 监听visible变化，初始化表单数据
 watch(() => props.visible, (newValue) => {
   if (newValue) {
@@ -445,7 +463,7 @@ watch(() => props.visible, (newValue) => {
 
     // 初始化表单数据
     // 检查头像URL是否有效（排除错误的默认头像路径）
-    const isValidAvatar = props.userInfo.avatar && !props.userInfo.avatar.includes('/asset/imgs/avatar.png')
+    const isValidAvatar = props.userInfo.avatar && !props.userInfo.avatar.includes('https://tk.wyzshy.dpdns.org/file/img/1778924685040_avatar01.avif')
     form.avatar = isValidAvatar ? props.userInfo.avatar : getDefaultAvatar(props.userInfo.user_id || userStore.userInfo?.user_id)
     form.nickname = props.userInfo.nickname || ''
     form.bio = props.userInfo.bio || ''
@@ -712,7 +730,7 @@ const handleSave = async () => {
 
       try {
         const result = await imageUploadApi.uploadCroppedImage(form.avatarBlob, {
-          filename: 'avatar.png'
+          filename: 'https://tk.wyzshy.dpdns.org/file/img/1778924685040_avatar01.avif'
         })
 
         if (result.success) {

@@ -111,7 +111,7 @@ const hasDiagnosis = (item) => {
 // 表格列定义
 const columns = [
   { key: 'id', label: 'ID', type: 'post-link', sortable: true },
-  { key: 'user_display_id', label: '黑小帅号', type: 'user-link', sortable: false },
+  { key: 'user_display_id', label: '花生号', type: 'user-link', sortable: false },
   { key: 'nickname', label: '用户昵称', sortable: false },
   { key: 'diagnosis', label: '违规诊断', type: 'slot', sortable: false },
   { key: 'preview', label: '预览', type: 'slot', sortable: false },
@@ -155,7 +155,7 @@ const searchFields = [
     ]
   },
   { key: 'keyword', label: '关键词', placeholder: '搜索标题或内容' },
-  { key: 'user_display_id', label: '用户黑小帅号', placeholder: '搜索用户黑小帅号' }
+  { key: 'user_display_id', label: '用户花生号', placeholder: '搜索用户花生号' }
 ]
 
 // 自定义操作按钮

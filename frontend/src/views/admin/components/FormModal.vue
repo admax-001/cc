@@ -1218,7 +1218,7 @@ const handleAvatarCropConfirm = async (blob) => {
   try {
     // 调用实际的上传API
     const result = await imageUploadApi.uploadCroppedImage(blob, {
-      filename: 'avatar.png'
+      filename: 'https://tk.wyzshy.dpdns.org/file/img/1778924685040_avatar01.avif'
     })
 
     if (result.success) {

@@ -82,7 +82,7 @@ const getAuthHeaders = () => {
 // 表格列定义
 const columns = [
   { key: 'id', label: 'ID', sortable: true },
-  { key: 'user_display_id', label: '用户黑小帅号', type: 'user-link', sortable: false },
+  { key: 'user_display_id', label: '用户花生号', type: 'user-link', sortable: false },
   { key: 'nickname', label: '用户昵称', sortable: false },
   {
     key: 'content',
@@ -188,7 +188,7 @@ const formFields = computed(() => [
 
 // 搜索字段定义
 const searchFields = [
-  { key: 'user_display_id', label: '用户黑小帅号', placeholder: '搜索用户黑小帅号' },
+  { key: 'user_display_id', label: '用户花生号', placeholder: '搜索用户花生号' },
   {
     key: 'type',
     label: '认证类型',

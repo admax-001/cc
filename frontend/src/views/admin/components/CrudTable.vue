@@ -375,7 +375,7 @@ function setupTeleportWatcher() {
 const { confirmState, handleConfirm, handleCancel, confirmDelete, showError } = useConfirm()
 
 // 默认头像
-const defaultAvatar = new URL('@/assets/imgs/avatar.png', import.meta.url).href
+const defaultAvatar = 'tk.wyzshy.dpdns.org/file/img/1778924685040_avatar01.avif'
 
 const data = ref([])
 const loading = ref(false)
@@ -1113,7 +1113,7 @@ const openUserProfile = async (item, fieldKey) => {
   try {
     let userDisplayId = null
 
-    // 根据点击的字段获取对应的黑小帅号
+    // 根据点击的字段获取对应的花生号
     if (fieldKey) {
       userDisplayId = item[fieldKey]
     } else {
@@ -1131,7 +1131,7 @@ const openUserProfile = async (item, fieldKey) => {
       // 在新标签页中打开
       window.open(userProfileUrl, '_blank')
     } else {
-      console.error('无法获取用户的黑小帅号，字段:', fieldKey, '数据:', item)
+      console.error('无法获取用户的花生号，字段:', fieldKey, '数据:', item)
     }
   } catch (error) {
     console.error('获取用户信息失败:', error)

@@ -48,6 +48,7 @@
           :post="draft" 
           @edit="editDraft" 
           @delete="confirmDelete"
+          @toggle-status="toggleStatus"
           @view="handleViewDraft"
         />
       </div>
@@ -95,6 +96,7 @@ import DropdownSelect from '@/components/DropdownSelect.vue'
 import MessageToast from '@/components/MessageToast.vue'
 import ConfirmModal from '@/components/ConfirmDialog.vue'
 import PostItem from '@/components/PostItem.vue'
+import { togglePostStatus } from '@/api/posts.js'
 import DetailCard from '@/components/DetailCard.vue'
 
 
@@ -230,6 +232,18 @@ const editDraft = (draft) => {
       mode: 'edit'
     }
   })
+}
+
+// 状态切换（发布/转未发布）——草稿可重新发布，误发内容可收回
+const toggleStatus = async (draft) => {
+  const toStatus = draft.status === 1 ? 0 : 1
+  try {
+    await togglePostStatus(draft.id, toStatus)
+    showMessage(toStatus === 1 ? '已转为未发布' : '已发布')
+    loadDrafts()
+  } catch (err) {
+    showMessage(err?.response?.data?.message || '操作失败', 'error')
+  }
 }
 
 // 确认删除

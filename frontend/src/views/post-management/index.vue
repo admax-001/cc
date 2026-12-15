@@ -48,6 +48,7 @@
           :post="post"
           @edit="editPost"
           @delete="confirmDelete"
+          @toggle-status="toggleStatus"
           @view="handleViewPost"
         />
       </div>
@@ -96,6 +97,7 @@ import { getCategories } from '@/api/categories'
 import SvgIcon from '@/components/SvgIcon.vue'
 import DropdownSelect from '@/components/DropdownSelect.vue'
 import PostItem from '@/components/PostItem.vue'
+import { togglePostStatus } from '@/api/posts.js'
 import EditPostModal from './components/EditPostModal.vue'
 import ConfirmModal from '@/components/ConfirmDialog.vue'
 import MessageToast from '@/components/MessageToast.vue'
@@ -151,6 +153,18 @@ const showMessage = (message, type = 'success') => {
 // 关闭消息提示
 const handleToastClose = () => {
   showToast.value = false
+}
+
+// 状态切换（转未发布/发布）——误发内容可收回，草稿可重新发布
+const toggleStatus = async (post) => {
+  const toStatus = post.status === 1 ? 0 : 1
+  try {
+    await togglePostStatus(post.id, toStatus)
+    showMessage(toStatus === 1 ? '已转为未发布' : '已发布')
+    loadPosts()
+  } catch (err) {
+    showMessage(err?.response?.data?.message || '操作失败', 'error')
+  }
 }
 
 // 返回上一页

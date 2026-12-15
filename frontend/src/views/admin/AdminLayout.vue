@@ -8,7 +8,7 @@
             <div class="logo-icon">
               <img :src="logoUrl" alt="logo">
             </div>
-            <h2 class="logo-text">黑小帅管理后台</h2>
+            <h2 class="logo-text">花生管理后台</h2>
           </div>
         </div>
         <nav class="sidebar-nav">
@@ -149,7 +149,7 @@ const themeStore = useThemeStore()
 const { confirmState, handleConfirm, handleCancel, confirmLogout } = useConfirm()
 const { lock, unlock } = useScrollLock()
 
-const logoUrl = new URL('@/assets/imgs/黑小帅.png', import.meta.url).href
+const logoUrl = new URL('@/assets/imgs/花生.png', import.meta.url).href
 
 const indicatorPosition = computed(() => {
   const index = themeStore.themeOptions.findIndex(option => option.value === themeStore.currentTheme)

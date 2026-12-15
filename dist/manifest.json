@@ -1,6 +1,6 @@
 {
-  "name": "黑小帅 - 你的校园图文部落",
-  "short_name": "黑小帅",
+  "name": "花生 - 你的校园图文部落",
+  "short_name": "花生",
   "icons": [
     {
       "src": "/android-icon-192x192.png",
@@ -32,5 +32,5 @@
   "display": "standalone",
   "theme_color": "#ff6b6b",
   "background_color": "#ffffff",
-  "description": "黑小帅图文社区 - 你的校园图文部落"
+  "description": "花生图文社区 - 你的校园图文部落"
 }

@@ -16,7 +16,7 @@ function transformPostData(backendPost) {
 
   const transformedData = {
     id: backendPost.id,
-    image: (backendPost.images && backendPost.images[0]) || new URL('@/assets/imgs/未加载.png', import.meta.url).href,
+    image: (backendPost.images && backendPost.images[0]) || 'tk.wyzshy.dpdns.org/file/img/1778937858868_firefly01.png',
     title: backendPost.title,
     content: backendPost.content,
     images: backendPost.images || [],
@@ -503,4 +503,9 @@ export async function getDraftPosts(params = {}) {
       }
     }
   }
+}
+// 切换笔记状态（0=发布 1=转未发布草稿）——笔记管理/草稿箱操作
+export async function togglePostStatus(postId, status) {
+  const response = await request.patch(`/posts/${postId}/status`, { status })
+  return response.data
 }

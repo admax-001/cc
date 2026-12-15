@@ -17,8 +17,8 @@
     </div>
 
     <div class="publish-content">
-      <!-- 登录提示 -->
-      <div class="login-prompt" v-if="!isLoggedIn">
+      <!-- 登录提示（点击直接弹出登录框） -->
+      <div class="login-prompt clickable" v-if="!isLoggedIn" @click="authStore.openLoginModal()">
         <div class="prompt-content">
           <SvgIcon name="post" width="48" height="48" class="prompt-icon" />
           <h3>请先登录</h3>
@@ -1542,6 +1542,14 @@ const handleSaveDraft = async () => {
 }
 
 /* 登录提示样式 */
+.login-prompt.clickable {
+  cursor: pointer;
+}
+
+.login-prompt.clickable:hover .prompt-content h3 {
+  color: #ff6b61;
+}
+
 .login-prompt {
   display: flex;
   flex-direction: column;

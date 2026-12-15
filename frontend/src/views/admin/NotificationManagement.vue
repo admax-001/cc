@@ -33,7 +33,7 @@ const columns = [
 ]
 
 const formFields = [
-  { key: 'user_id', label: '接收者黑小帅号', type: 'number', required: true, placeholder: '请输入接收者黑小帅号' },
+  { key: 'user_id', label: '接收者花生号', type: 'number', required: true, placeholder: '请输入接收者花生号' },
   { key: 'sender_id', label: '发送者ID', type: 'number', required: true, placeholder: '请输入发送者ID' },
   {
     key: 'type',
@@ -58,7 +58,7 @@ const formFields = [
 ]
 
 const searchFields = [
-  { key: 'user_display_id', label: '接收者黑小帅号', placeholder: '搜索接收者黑小帅号' },
+  { key: 'user_display_id', label: '接收者花生号', placeholder: '搜索接收者花生号' },
   {
     key: 'type',
     label: '通知类型',

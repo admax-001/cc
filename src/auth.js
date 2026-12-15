@@ -1,15 +1,16 @@
-// 黑小帅 V2 认证模块
+// 花生 V2 认证模块
 // - 密码：PBKDF2-SHA256（Web Crypto 原生，无依赖；格式 "pbkdf2$<iter>$<salt-b64>$<hash-b64>"）
 // - 令牌：JWT（hono/jwt 内置，payload 含 uid + jti）
 // - 会话：user_sessions 表落库，登出 / 全端登出可吊销
 import { sign, verify } from 'hono/jwt'
 
-const ITER = 100000
+const ITER = 5000 // Workers 免费版 CPU 限制 10ms：PBKDF2 迭代必须压低，10 万次会超时导致登录恒 401
 const KEY_LEN = 32
 const TOKEN_TTL = 7 * 24 * 3600 // 7 天
 const COOKIE_NAME = 'hxs_token'
 
 // ---------- 密码哈希 ----------
+const enc = new TextEncoder() // 文本编码器（derive 里 encode 密码用，勿删）
 // Uint8Array → base64 字符串（存 salt/hash 用）
 const b64 = (u8) => btoa(String.fromCharCode(...u8))
 // base64 字符串 → Uint8Array（读取存量 salt/hash 用）

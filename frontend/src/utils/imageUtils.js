@@ -129,7 +129,7 @@ export function getImageDimensions(imageData, maxWidth = null, maxHeight = null)
  * @returns {string} 备用图片 URL
  */
 export function generateFallbackImageUrl(width = 400, height = 300, text = '图片', bgColor = 'CCCCCC') {
-  return new URL('@/assets/imgs/未加载.png', import.meta.url).href
+  return 'tk.wyzshy.dpdns.org/file/img/1778937858868_firefly01.png'
 }
 
 // 支持 URL 参数缩放的服务域名，绑定自定义域名或 CDN 后可通过 VITE_OSS_IMAGE_HOSTS 追加
@@ -187,11 +187,11 @@ const DEFAULT_AVATARS = Object.values(
   import.meta.glob('../assets/imgs/avatars/*.{svg,png,jpg,jpeg,webp,avif,gif}', { eager: true, import: 'default' })
 ).sort()
 
-const DEFAULT_AVATAR_FALLBACK = new URL('@/assets/imgs/avatar.png', import.meta.url).href
+const DEFAULT_AVATAR_FALLBACK = 'tk.wyzshy.dpdns.org/file/img/1778924685040_avatar01.avif'
 
 /**
  * 获取默认头像：同一 userKey 始终返回同一张默认头像
- * @param {string|number} userKey - 用户唯一标识（黑小帅号等）
+ * @param {string|number} userKey - 用户唯一标识（花生号等）
  * @returns {string} 默认头像 URL
  */
 export function getDefaultAvatar(userKey) {

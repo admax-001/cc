@@ -2,8 +2,8 @@ import { useIntersectionObserver } from '@vueuse/core'
 import { vUserHover } from './userHover'
 import { vClickOutside } from './clickOutside'
 import vEscapeKey from './escapeKey'
-import defaultAvatar from '@/assets/imgs/avatar.png'
-import defaultPlaceholder from '@/assets/imgs/未加载.png'
+import defaultAvatar from 'https://tk.wyzshy.dpdns.org/file/img/1778924685040_avatar01.avif'
+import defaultPlaceholder from 'https://tk.wyzshy.dpdns.org/file/img/1778937858868_firefly01.png'
 
 // 图片失败重试策略：最多重试 3 次，间隔按 1.5s 指数退避
 const MAX_RETRY_COUNT = 3

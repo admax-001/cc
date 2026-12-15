@@ -37,7 +37,7 @@
         </template>
 
         <div v-else class="site-search-status">
-          <span>搜索「黑小帅」文档中的标题与内容，如：部署、接口、数据库</span>
+          <span>搜索「花生」文档中的标题与内容，如：部署、接口、数据库</span>
         </div>
       </div>
 

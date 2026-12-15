@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { useScroll, useWindowSize } from '@vueuse/core'
 import { useNavigationStore } from '@/stores/navigation'
 import { useUserStore } from '@/stores/user'
+import { useAuthStore } from '@/stores/auth'
 import WaterfallFlow from '@/components/WaterfallFlow.vue'
 import SvgIcon from '@/components/SvgIcon.vue'
 import { eventBus, EVENT_TYPES } from '@/utils/eventBus.js'
@@ -19,8 +20,9 @@ import { getDefaultAvatar } from '@/utils/imageUtils'
 const router = useRouter()
 const navigationStore = useNavigationStore()
 const userStore = useUserStore()
+const authStore = useAuthStore()
 
-const defaultAvatar = new URL('@/assets/imgs/avatar.png', import.meta.url).href
+const defaultAvatar = 'https://tk.wyzshy.dpdns.org/file/img/1778924685040_avatar01.avif'
 
 // 用户统计信息
 const userStats = ref({
@@ -321,7 +323,7 @@ function handleCollect(data) {
             <VerifiedBadge v-if="userStore.userInfo?.verified" :verified="userStore.userInfo.verified" size="large"/>
           </div>
           <div class="user-content">
-            <div class="user-id text-ellipsis">黑小帅号：{{ userStore.userInfo?.user_id || '' }}</div>
+            <div class="user-id text-ellipsis">花生号：{{ userStore.userInfo?.user_id || '' }}</div>
             <div class="user-IP text-ellipsis">IP属地：{{ userStore.userInfo?.location || '未知' }}</div>
           </div>
         </div>
@@ -354,7 +356,8 @@ function handleCollect(data) {
     </div>
 
 
-    <div class="login-prompt" v-else>
+    <!-- 登录提示（点击直接弹出登录框） -->
+    <div class="login-prompt clickable" v-else @click="authStore.openLoginModal()">
       <div class="prompt-content">
         <SvgIcon name="user" width="48" height="48" class="prompt-icon" />
         <h3>请先登录</h3>
@@ -644,6 +647,14 @@ function handleCollect(data) {
 }
 
 /* ---------- 3.5. 登录提示样式 ---------- */
+.login-prompt.clickable {
+  cursor: pointer;
+}
+
+.login-prompt.clickable:hover .prompt-content h3 {
+  color: #ff6b61;
+}
+
 .login-prompt {
   display: flex;
   justify-content: center;

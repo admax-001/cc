@@ -14,7 +14,7 @@ const userStore = useUserStore()
 const notificationStore = useNotificationStore()
 const authStore = useAuthStore()
 
-const defaultAvatar = new URL('@/assets/imgs/avatar.png', import.meta.url).href
+const defaultAvatar = 'tk.wyzshy.dpdns.org/file/img/1778924685040_avatar01.avif'
 
 // 从store获取未读通知数量
 const unreadCount = computed(() => notificationStore.unreadCount)

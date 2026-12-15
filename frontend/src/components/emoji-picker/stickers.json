@@ -3,9 +3,9 @@
   "packs": [
     {
       "id": "mood",
-      "title": "黑小帅心情",
+      "title": "花生心情",
       "license": "原创",
-      "sheet": "/stickers/黑小帅心情.png",
+      "sheet": "/stickers/花生心情.png",
       "items": [
         "微笑",
         "欢呼",
@@ -36,9 +36,9 @@
     },
     {
       "id": "daily",
-      "title": "黑小帅日常",
+      "title": "花生日常",
       "license": "原创",
-      "sheet": "/stickers/黑小帅日常.png",
+      "sheet": "/stickers/花生日常.png",
       "items": [
         "办公",
         "招手",

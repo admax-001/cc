@@ -19,7 +19,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import defaultPlaceholder from '@/assets/imgs/未加载.png'
+import defaultPlaceholder from 'https://tk.wyzshy.dpdns.org/file/img/1778937858868_firefly01.png'
 import { hydrateStickers } from '@/utils/inlineSticker'
 import { sanitizeContent } from '@/utils/contentSecurity'
 

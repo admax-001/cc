@@ -28,6 +28,12 @@
           <SvgIcon name="edit" width="16" height="16" />
           编辑
         </button>
+        <!-- 状态切换：已发布↔未发布（草稿）——误发内容可转回草稿而不必删除 -->
+        <button class="action-btn edit-btn" @click="handleToggleStatus"
+          :title="post.status === 1 ? '发布' : '转为未发布'">
+          <SvgIcon name="draft" width="16" height="16" />
+          {{ post.status === 1 ? '发布' : '转未发布' }}
+        </button>
         <button class="action-btn delete-btn" @click="handleDelete">
           <SvgIcon name="delete" width="16" height="16" />
           删除
@@ -70,7 +76,7 @@
 <script setup>
 import { computed } from 'vue'
 import SvgIcon from './SvgIcon.vue'
-import defaultPlaceholder from '@/assets/imgs/未加载.png'
+import defaultPlaceholder from 'https://tk.wyzshy.dpdns.org/file/img/1778937858868_firefly01.png'
 import { hydrateStickers } from '@/utils/inlineSticker'
 
 // Props定义
@@ -83,7 +89,7 @@ const props = defineProps({
 })
 
 // 事件定义
-const emit = defineEmits(['edit', 'delete', 'view'])
+const emit = defineEmits(['edit', 'delete', 'view', 'toggle-status'])
 
 // 获取分类名称
 const getCategoryName = (category) => {
@@ -157,6 +163,11 @@ const handleEdit = () => {
 // 处理删除事件
 const handleDelete = () => {
   emit('delete', props.post)
+}
+
+// 状态切换：把误发/草稿内容在发布↔未发布间转换（后端 PATCH /posts/:id/status）
+const handleToggleStatus = () => {
+  emit('toggle-status', props.post)
 }
 
 // 查看笔记详情 - 触发view事件而不是跳转

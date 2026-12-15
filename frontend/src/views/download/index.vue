@@ -5,7 +5,7 @@ import SvgIcon from '@/components/SvgIcon.vue'
 
 const router = useRouter()
 
-const GITHUB_URL = 'https://github.com/ZTMYO/XiaoShiLiu'
+const GITHUB_URL = 'https://github.com/ZTMYO/huasheng'
 
 const openGithub = () => window.open(GITHUB_URL, '_blank', 'noopener')
 </script>
@@ -23,7 +23,7 @@ const openGithub = () => window.open(GITHUB_URL, '_blank', 'noopener')
     </div>
 
     <main class="download-main">
-      <h1 class="download-title">黑小帅图文社区</h1>
+      <h1 class="download-title">花生图文社区</h1>
       <p class="download-desc">
         让你的创作、分享与交流简单、清晰、高效
       </p>

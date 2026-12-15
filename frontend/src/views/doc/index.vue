@@ -18,7 +18,7 @@ const { lang, setLang } = useSiteLang()
 const aboutStore = useAboutStore()
 const themeStore = useThemeStore()
 
-const GITHUB_URL = 'https://github.com/ZTMYO/XiaoShiLiu'
+const GITHUB_URL = 'https://github.com/ZTMYO/huasheng'
 
 const FOOTER_OUT_LINKS = [
   { label: 'GitHub 仓库', href: GITHUB_URL },
@@ -480,7 +480,7 @@ onBeforeUnmount(() => {
     <div class="doc-body">
       <aside class="doc-side" :class="{ open: menuOpen }">
         <div class="doc-side-head">
-          <p class="doc-side-head-title">黑小帅图文社区</p>
+          <p class="doc-side-head-title">花生图文社区</p>
           <div class="doc-side-head-actions">
             <DropdownMenu direction="down" menuClass="doc-side-lang-menu">
               <template #trigger>

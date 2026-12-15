@@ -43,7 +43,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { adminApi } from '@/api'
-import defaultAvatar from '@/assets/imgs/avatar.png'
+import defaultAvatar from 'https://tk.wyzshy.dpdns.org/file/img/1778924685040_avatar01.avif'
 import { getDefaultAvatar } from '@/utils/imageUtils'
 import ContentRenderer from '@/components/ContentRenderer.vue'
 const router = useRouter()

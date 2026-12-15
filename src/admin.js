@@ -1,4 +1,4 @@
-// 黑小帅 V3 管理侧 —— /api/admin/*（Hono 子应用，挂载于 src/index.js）
+// 花生 V3 管理侧 —— /api/admin/*（Hono 子应用，挂载于 src/index.js）
 // 鉴权：管理员中间件完整独立（解析 token → 会话 → 封禁 → is_admin 四层校验）
 // 契约：对齐前端 CrudTable（{data, pagination} 响应 / RESTful CRUD / 批量删除 / 搜索排序分页）
 import { Hono } from 'hono'
@@ -146,9 +146,9 @@ admin.get('/users/:id', async (c) => {
 
 admin.post('/users', async (c) => {
   const b = await c.req.json().catch(() => ({}))
-  if (!b.user_id || !b.nickname) return fail(400, '黑小帅号与昵称必填', 400)
+  if (!b.user_id || !b.nickname) return fail(400, '花生号与昵称必填', 400)
   const dup = await c.env.DB.prepare('SELECT 1 FROM users WHERE user_id = ?').bind(String(b.user_id)).first()
-  if (dup) return fail(409, '该黑小帅号已存在', 409)
+  if (dup) return fail(409, '该花生号已存在', 409)
   const r = await c.env.DB.prepare(
     'INSERT INTO users (user_id, nickname, avatar, bio, email, location, gender, zodiac_sign, mbti) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
   ).bind(String(b.user_id), String(b.nickname), b.avatar || '', b.bio || '', b.email || null, b.location || '', b.gender || null, b.zodiac_sign || null, b.mbti || null).run()

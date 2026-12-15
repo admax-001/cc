@@ -1,8 +1,8 @@
 /**
- * 黑小帅校园图文社区
+ * 花生校园图文社区
  * 
  * @author ZTMYO
- * @github https://github.com/ZTMYO/XiaoShiLiu
+ * @github https://github.com/ZTMYO/huasheng
  * @description 基于Vue3+Vite+Pinia的现代化图文社区前端应用
  * @version v1.3.3
  * @license AGPL-3.0

@@ -22,7 +22,7 @@ const navigationStore = useNavigationStore()
 const userStore = useUserStore()
 const followStore = useFollowStore()
 
-const defaultAvatar = new URL('@/assets/imgs/avatar.png', import.meta.url).href
+const defaultAvatar = 'tk.wyzshy.dpdns.org/file/img/1778924685040_avatar01.avif'
 const userId = ref(route.params.userId)
 const loading = ref(true)
 
@@ -265,7 +265,7 @@ onMounted(async () => {
             <VerifiedBadge :verified="userInfo?.verified" size="large" />
           </div>
           <div class="user-content">
-            <div class="user-id text-ellipsis">黑小帅号：{{ userInfo?.user_id || '' }}</div>
+            <div class="user-id text-ellipsis">花生号：{{ userInfo?.user_id || '' }}</div>
             <div class="user-IP text-ellipsis">IP属地：{{ userInfo?.location || '未知' }}</div>
           </div>
         </div>

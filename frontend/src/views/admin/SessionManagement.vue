@@ -11,7 +11,7 @@ const showUserAgent = import.meta.env.VITE_SHOW_USER_AGENT !== 'false'
 const columns = [
   { key: 'id', label: 'ID', sortable: true },
   { key: 'user_id', label: '用户ID', sortable: false },
-  { key: 'user_display_id', label: '用户黑小帅号', type: 'user-link', sortable: false },
+  { key: 'user_display_id', label: '用户花生号', type: 'user-link', sortable: false },
   ...(showUserAgent ? [{ key: 'user_agent', label: '用户代理', type: 'content', sortable: false }] : []),
   { key: 'is_active', label: '活跃状态', type: 'boolean' },
   { key: 'expires_at', label: '过期时间', type: 'date', sortable: true },
@@ -25,7 +25,7 @@ const formFields = [
 ]
 
 const searchFields = [
-  { key: 'user_display_id', label: '黑小帅号', placeholder: '搜索用户黑小帅号' },
+  { key: 'user_display_id', label: '花生号', placeholder: '搜索用户花生号' },
   {
     key: 'is_active',
     label: '活跃状态',

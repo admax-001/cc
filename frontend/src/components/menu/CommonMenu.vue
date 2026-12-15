@@ -54,7 +54,7 @@ const handleMenuClick = (action) => {
 <template>
 
   <DropdownItem @click="handleMenuClick('about')">
-    关于黑小帅
+    关于花生
   </DropdownItem>
   <DropdownItem @click="handleMenuClick('download')">
     下载与文档
